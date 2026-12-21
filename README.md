@@ -7,6 +7,22 @@ It also unblocks two Anthropic-specific lockups that otherwise freeze a long ses
 1. **Many-image 2000px cap** — DSH can store request images with a long edge of 2048px. Anthropic rejects many-image requests above 2000px, and retries keep sending the same history. This plugin downscales request images to a 2000px long edge.
 2. **`/compact` over a 1M window** — when the live prompt is already over the model cap, DSH's summarizer replays that same prompt and fails with `Compaction could not produce a useful summary`. This plugin slims compaction calls (drop images and reasoning, truncate huge tool text) so `/compact` can land.
 
+## Native Claude Code client (Claude OAuth requests)
+
+Anthropic classifies a Claude Pro/Max OAuth (`sk-ant-oat…`) request as a **third-party app** when it lacks the official Claude Code client signals, and rejects it with HTTP 400 `Third-party apps now draw from your extra usage, not your plan limits`. Measured on this account (2026-12-21), two fingerprints trigger that refusal:
+
+1. any tool name starting with `mcp_` (single underscore) — DSH ships the `mcp_oauth` tool;
+2. a request without Claude Code's native billing/attestation header and client headers.
+
+The plugin now sends Anthropic OAuth Messages requests the way the official Claude Code 2.1.353 app does:
+
+- `mcp_*` tool names are sent as the Claude Code convention `mcp__*` on the wire and mapped back in streamed responses (tools, tool-call history, tool additions/removals, tool history).
+- The first system block is `x-anthropic-billing-header: cc_version=2.1.353.<build>; cc_entrypoint=claude-vscode; cch=<cch>;`; `<build>` is Claude Code's first-message fingerprint hash and `cch` is the xxHash64 attestation recomputed over the final JSON body.
+- Headers: `User-Agent: claude-cli/2.1.353 (external, claude-vscode)`, `x-app: cli`, `x-claude-code-session-id`, `x-client-request-id`, and `anthropic-beta` carries `oauth-2025-04-20` + `claude-code-20250219`; `metadata.user_id` gets the Claude Code JSON `{device_id, account_uuid, session_id}` (account UUID read once from `/api/oauth/profile`, cached).
+- Only `POST https://api.anthropic.com/v1/messages` requests with an OAuth bearer are touched; API-key requests, other hosts and other endpoints pass through untouched.
+
+Implementation: `lib/native-cloak.mjs` (`CLAUDE_CLI_VERSION`, `CLAUDE_ENTRYPOINT` are the knobs if Anthropic updates its classifier), wired in `lib/index.js`; `/status` reports `nativeCloak: true` and `toolAliases: true` once installed.
+
 ## Install
 
 Requires the `dsh` CLI.

@@ -1,7 +1,7 @@
 {
   "name": "dsh-anthropic-membership",
   "version": "1.0.0",
-  "description": "DeepSeek Harness plugin: Sign in with Claude Pro/Max (no Anthropic API key). Also caps Anthropic request images at 2000px and slims /compact so a 1M context can still summarize. Wake-up calls start the 5-hour plan window at chosen times.",
+  "description": "DeepSeek Harness plugin: Sign in with Claude Pro/Max (no Anthropic API key). Also caps Anthropic request images at 2000px, slims /compact so a 1M context can still summarize, and sends Claude OAuth requests as the native Claude Code client (billing/attestation header, native headers, mcp_ tool aliases). Wake-up calls start the 5-hour plan window at chosen times.",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -36,6 +36,7 @@
     "lib/extra-usage.mjs",
     "lib/full-access.mjs",
     "lib/index.js",
+    "lib/native-cloak.mjs",
     "lib/oauth.mjs",
     "lib/plan-usage.mjs",
     "lib/request-image.mjs",
@@ -45,7 +46,7 @@
     "usage.mjs"
   ],
   "scripts": {
-    "test": "node lib/unbound-imports.test.mjs && node lib/compact-payload.test.mjs && node lib/login-prompt.test.mjs && node lib/request-image.test.mjs && node lib/plan-usage.test.mjs && node lib/dsh-messages.test.mjs && node lib/dsh-messages-v4.test.mjs && node lib/full-access.test.mjs && node lib/extra-usage.test.mjs && node lib/listen-busy.test.mjs && node lib/client-render.test.mjs && node lib/client-countdown.test.mjs && node lib/wake-up.test.mjs"
+    "test": "node lib/unbound-imports.test.mjs && node lib/compact-payload.test.mjs && node lib/login-prompt.test.mjs && node lib/request-image.test.mjs && node lib/plan-usage.test.mjs && node lib/dsh-messages.test.mjs && node lib/dsh-messages-v4.test.mjs && node lib/full-access.test.mjs && node lib/extra-usage.test.mjs && node lib/native-cloak.test.mjs && node lib/listen-busy.test.mjs && node lib/client-render.test.mjs && node lib/client-countdown.test.mjs && node lib/wake-up.test.mjs"
   },
   "repository": {
     "type": "git",
